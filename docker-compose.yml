@@ -1,0 +1,47 @@
+name: onlyoffice-lite
+
+# Standalone shared onlyoffice-lite instance.
+#
+# Start it once (from this project directory):
+#   docker compose up -d --build
+#
+# Any number of other Compose projects/containers can then share it by joining the
+# external `onlyoffice-net` network and pointing their OnlyOffice URL at
+# `http://onlyoffice-lite` (browser: http://localhost:8082).
+#
+# Integrators with distinct JWT secrets can be listed comma-separated in
+# OO_LITE_JWT_SECRETS; the primary OO_LITE_JWT_SECRET is still required.
+services:
+  onlyoffice-lite:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: onlyoffice-lite:local
+    container_name: onlyoffice-lite
+    ports:
+      - "${ONLYOFFICE_PORT:-8082}:80"
+    environment:
+      # Primary shared secret (must match the integrator's Document Server JWT secret).
+      OO_LITE_JWT_SECRET: ${ONLYOFFICE_JWT_SECRET:?set ONLYOFFICE_JWT_SECRET in .env}
+      # Optional extra comma-separated secrets accepted from other sharing containers.
+      OO_LITE_JWT_SECRETS: ${OO_LITE_JWT_SECRETS:-}
+      # Browser-facing URL used in signed cache/editor URLs.
+      OO_LITE_PUBLIC_URL: ${ONLYOFFICE_PUBLIC_URL:-http://localhost:8082}
+      # Internal URL other containers use to fetch saved results from this service.
+      OO_LITE_INTERNAL_URL: ${OO_LITE_INTERNAL_URL:-http://onlyoffice-lite}
+      # Integrator backends live on the shared Docker network (private IPs).
+      OO_LITE_ALLOW_PRIVATE_IP: ${OO_LITE_ALLOW_PRIVATE_IP:-true}
+      # Optional extra host allow-list (comma-separated), e.g. webmaila,otherapp
+      OO_LITE_ALLOW_FETCH_HOSTS: ${OO_LITE_ALLOW_FETCH_HOSTS:-}
+      OO_LITE_MAX_SESSIONS: ${OO_LITE_MAX_SESSIONS:-32}
+      OO_LITE_CLOSE_GRACE_MS: ${OO_LITE_CLOSE_GRACE_MS:-30000}
+      TZ: ${TZ:-Asia/Taipei}
+    restart: unless-stopped
+    networks:
+      - onlyoffice-net
+
+networks:
+  # Fixed network name: other Compose projects declare it as `external: true`.
+  onlyoffice-net:
+    name: onlyoffice-net
+    driver: bridge
