@@ -242,6 +242,83 @@ pub async fn meta_formats(State(state): State<Arc<AppState>>, _headers: HeaderMa
     formats_response(&state).await
 }
 
+fn html_escape(s: &str) -> String {
+    s.replace('&', "&amp;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;")
+        .replace('"', "&quot;")
+        .replace('\'', "&#39;")
+}
+
+async fn serve_license_file(state: &AppState, name: &str, content_type: &'static str) -> Response {
+    let path = state.cfg.licenses_dir.join(name);
+    match tokio::fs::read(&path).await {
+        Ok(bytes) => {
+            let mut resp = Response::new(axum::body::Body::from(bytes));
+            let h = resp.headers_mut();
+            h.insert(header::CONTENT_TYPE, header::HeaderValue::from_static(content_type));
+            h.insert(header::CACHE_CONTROL, header::HeaderValue::from_static("public, max-age=3600"));
+            resp
+        }
+        Err(_) => (StatusCode::NOT_FOUND, "license file not available").into_response(),
+    }
+}
+
+/// GET /about — Appropriate Legal Notices and Source offer required by the
+/// ONLYOFFICE license (AGPL-3.0 §5/§13 and section 7 additional terms).
+pub async fn about_page(State(state): State<Arc<AppState>>) -> Response {
+    let cfg = &state.cfg;
+    let source_html = match cfg.source_url.as_deref() {
+        Some(u) if !u.is_empty() => {
+            let e = html_escape(u);
+            format!("<a href=\"{e}\">{e}</a>")
+        }
+        _ => "(set OO_LITE_SOURCE_URL to the public source repository)".to_string(),
+    };
+    let version = html_escape(&cfg.version);
+    let html = format!(
+        r#"<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>About onlyoffice-lite — license &amp; notices</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;max-width:820px;margin:2rem auto;padding:0 1rem;line-height:1.6;color:#1f2933}}code{{background:#f1f5f9;padding:.1rem .3rem;border-radius:4px}}a{{color:#0f6b52}}li{{margin:.35rem 0}}</style>
+</head><body>
+<h1>onlyoffice-lite</h1>
+<p><strong>Original software:</strong> ONLYOFFICE Document Server, developed by Ascensio System SIA
+(<a href="https://www.onlyoffice.com" rel="noopener">https://www.onlyoffice.com</a>).</p>
+<p><strong>Modified version:</strong> This service is a modified version of ONLYOFFICE Document Server
+components, modified since 2026-12-18; it is not an official ONLYOFFICE product and is not affiliated
+with or endorsed by Ascensio System SIA. Version: <code>{version}</code>.</p>
+<p><strong>License:</strong> GNU Affero General Public License v3.0 (AGPL-3.0-only), together with the
+additional terms in the LICENSE file. Non-code content from ONLYOFFICE is licensed under CC BY-SA 4.0.
+Third-party components retain their own licenses.</p>
+<ul>
+<li><a href="/license">License text (AGPL v3 + additional terms)</a></li>
+<li><a href="/3rd-party">Third-party notices (3rd-Party.txt)</a></li>
+<li><strong>Corresponding Source:</strong> {source_html}</li>
+<li>Trademarks: "ONLYOFFICE" is a trademark of Ascensio System SIA;
+see <a href="https://www.onlyoffice.com/trademark-policy" rel="noopener">Trademark Policy</a>.
+No trademark rights are granted by the license.</li>
+</ul>
+</body></html>"#
+    );
+    (
+        StatusCode::OK,
+        [(header::CONTENT_TYPE, "text/html; charset=utf-8")],
+        html,
+    )
+        .into_response()
+}
+
+/// GET /license — AGPL v3 text with the upstream additional terms.
+pub async fn license_text(State(state): State<Arc<AppState>>) -> Response {
+    serve_license_file(&state, "AGPL-3.0.txt", "text/plain; charset=utf-8").await
+}
+
+/// GET /3rd-party — upstream third-party notices.
+pub async fn third_party_notices(State(state): State<Arc<AppState>>) -> Response {
+    serve_license_file(&state, "3rd-Party.txt", "text/plain; charset=utf-8").await
+}
+
 /// `/index.html` or unknown root paths can be useful for diagnostics.
 pub async fn root_info(State(state): State<Arc<AppState>>) -> Response {
     let cfg = &state.cfg;

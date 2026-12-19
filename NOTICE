@@ -1,0 +1,30 @@
+onlyoffice-lite
+==============
+
+This product is a modified version of ONLYOFFICE Document Server components
+(web-apps, sdkjs, x2t and related assets) originally developed by
+Ascensio System SIA (https://www.onlyoffice.com). It is NOT an official
+ONLYOFFICE product and is not affiliated with or endorsed by Ascensio System SIA.
+
+Modified since 2026-12-18:
+- Replaced Node.js DocService / Nginx / supervisord / Redis / PostgreSQL / RabbitMQ
+  with a single Rust (Axum/Tokio) in-memory service.
+- Packaged a trimmed subset of web-apps, sdkjs and the x2t converter.
+- Sanitized escaped HTML entities in upstream frontend locale JSON files.
+- Added reconnection handling, multi-integrator JWT secret support and
+  this notice/license endpoint.
+
+License:
+- The ONLYOFFICE components and this modified combined work are licensed under
+  the GNU Affero General Public License v3.0 (AGPL-3.0-only) together with the
+  additional terms in the LICENSE file.
+- Non-code content included from ONLYOFFICE (illustrations, icon sets,
+  documentation) is licensed under CC BY-SA 4.0.
+- Third-party components retain their own licenses; see licenses/3rd-Party.txt
+  and licenses/third-party/ (copied from the upstream ONLYOFFICE distribution).
+- "ONLYOFFICE" is a trademark of Ascensio System SIA; this license grants no
+  trademark rights. See https://www.onlyoffice.com/trademark-policy
+
+Source code:
+- This project's Corresponding Source is the onlyoffice-lite repository
+  (configure OO_LITE_SOURCE_URL so the /about page links to it).

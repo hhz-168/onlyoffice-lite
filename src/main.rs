@@ -127,6 +127,9 @@ async fn run() -> Result<(), String> {
             "/document_editor_service_worker.js",
             get(static_files::service_worker),
         )
+        .route("/about", get(static_files::about_page))
+        .route("/license", get(static_files::license_text))
+        .route("/3rd-party", get(static_files::third_party_notices))
         .route("/", get(static_files::root_info))
         .fallback(static_files::static_fallback)
         .layer(middleware::from_fn(versioned_prefix_middleware))

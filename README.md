@@ -6,6 +6,20 @@
 
 本目錄是一個獨立的專案（與 WebMailA 等整合端分離），可單獨建置、執行與版本控制。
 
+## 授權與商用
+
+本專案內含並修改了 ONLYOFFICE Document Server 的 `web-apps`、`sdkjs` 與 `x2t`，這些元件由 Ascensio System SIA 以 **GNU AGPL v3** 授權（並附有 Section 7 附加條款）。因此**本專案（整個 onlyoffice-lite 專案）是 AGPL-3.0-only 授權**，不是 MIT；完整條款見 [`LICENSE`](LICENSE)，原開發者與修改聲明見 [`NOTICE`](NOTICE) 與 `/about` 頁面。
+
+商用時的實務重點（非法律意見；正式商用前建議請律師確認）：
+
+1. **開源範圍**：只要你的商用產品與 `onlyoffice-lite` 是各自獨立的程式（不同容器、透過 HTTP/WebSocket/JWT 等網路介面互動，沒有互相連結或合併成同一衍生作品），AGPL 的義務原則上只落在 `onlyoffice-lite` 這一邊。像 WebMailA 只透過 URL、JWT 與簽章回呼與它溝通，並未包含 ONLYOFFICE 原始碼或資產，可維持閉源。但這是「獨立程式」的界線問題，取決於實際整合方式。
+2. **必須提供對應原始碼**：AGPL §13 要求你對透過網路與 `onlyoffice-lite` 互動的使用者提供 Corresponding Source（包含你對它的修改、建置方式與 Dockerfile）。請把 `onlyoffice-lite` 的原始碼公開（或提供書面要約），並在 `.env` 設定 `OO_LITE_SOURCE_URL` 指向原始碼網址；`/about` 頁面會顯示該連結與授權資訊。
+3. **保留標示與修改聲明**：必須保留 ONLYOFFICE 的著作權／授權標示、標明這是修改過的版本（含修改日期）與原開發者 Ascensio System SIA；`LICENSE`、`3rd-Party.txt`、第三方授權檔已隨映像放在 `/opt/onlyoffice/licenses/`，並可從 `/about`、`/license`、`/3rd-party` 取得。非程式內容（圖示、插圖、文件）為 CC BY-SA 4.0。
+4. **商標**：AGPL 不授予 ONLYOFFICE 商標權，使用名稱／Logo 需遵守 [ONLYOFFICE Trademark Policy](https://www.onlyoffice.com/trademark-policy)；不要讓使用者誤以為這是官方產品或獲官方背書。
+5. **不想承擔 AGPL 義務**：可向 Ascensio System SIA 購買 ONLYOFFICE 的商業授權，再依其商業條款部署（是否可閉源、SaaS 限制等以購買條款為準）。單純「只開源 onlyoffice-lite」已能涵蓋 AGPL 的主要義務，但仍需完成上述原始碼提供、標示與商標要求。
+
+> 若你的商業模式不允許公開 `onlyoffice-lite` 原始碼，就必須改採商業授權，現行 AGPL 授權不允許閉源提供網路服務。
+
 ## 設計
 
 - **單一 Rust 執行檔**：`onlyoffice-lite` 直接提供
@@ -93,6 +107,7 @@ WebMailA 容器在網路上以 `http://webmaila:8080` 被 onlyoffice-lite 回呼
 | `OO_LITE_JWT_SECRETS` | 空 | 額外接受的 JWT secret（逗號分隔），供不同 secret 的整合端共用本服務；回呼與 session token 會用相符的那組簽章 |
 | `OO_LITE_CACHE_SECRET` | 同 JWT secret | 簽章快取 URL 用密鑰 |
 | `OO_LITE_PUBLIC_URL` | 由請求推導 | 瀏覽器連到的本服務位址（簽章 URL 用） |
+| `OO_LITE_SOURCE_URL` | 空 | 本專案原始碼的公開網址（AGPL §13）；顯示在 `/about` 頁面，正式部署務必設定 |
 | `OO_LITE_INTERNAL_URL` | 同 `PUBLIC_URL` | 容器之間使用的位址（Compose：`http://onlyoffice-lite`） |
 | `OO_LITE_VERSION` | `10.0.0-lite` | 靜態資源版本前綴／前端 buildVersion |
 | `OO_LITE_ALLOW_PRIVATE_IP` | `false` | 允許下載／回呼私有 IP（Docker Compose 內網需要） |
@@ -167,6 +182,9 @@ onlyoffice-lite/
 ├─ Dockerfile          # 多階段：Rust build → 官方 donor 資產 → ubuntu:24.04 runtime
 ├─ docker-compose.yml  # 獨立部署（onlyoffice-net，可供其他容器共用）
 ├─ .env.example        # 部署設定範例（複製為 `.env`）
+├─ LICENSE             # AGPL-3.0 + ONLYOFFICE 附加條款
+├─ NOTICE              # 原開發者與修改聲明
+├─ third_party/        # 上游 3rd-Party.txt 與第三方授權檔
 ├─ .gitignore
 └─ README.md
 ```

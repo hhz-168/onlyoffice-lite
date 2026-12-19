@@ -27,6 +27,8 @@ services:
       OO_LITE_JWT_SECRETS: ${OO_LITE_JWT_SECRETS:-}
       # Browser-facing URL used in signed cache/editor URLs.
       OO_LITE_PUBLIC_URL: ${ONLYOFFICE_PUBLIC_URL:-http://localhost:8082}
+      # Public URL of this project's source code (AGPL-3.0 §13 source offer).
+      OO_LITE_SOURCE_URL: ${OO_LITE_SOURCE_URL:-}
       # Internal URL other containers use to fetch saved results from this service.
       OO_LITE_INTERNAL_URL: ${OO_LITE_INTERNAL_URL:-http://onlyoffice-lite}
       # Integrator backends live on the shared Docker network (private IPs).

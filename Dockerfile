@@ -43,7 +43,10 @@ RUN set -eux; \
         wait \
     ); \
     (cd "$DIR/server/FileConverter/bin" && ./x2t -create-js-cache); \
-    mkdir -p /staging/opt/onlyoffice/server/FileConverter; \
+    mkdir -p /staging/opt/onlyoffice/server/FileConverter /staging/opt/onlyoffice/licenses; \
+    cp "$DIR/LICENSE.txt" /staging/opt/onlyoffice/licenses/AGPL-3.0.txt; \
+    cp "$DIR/3rd-Party.txt" /staging/opt/onlyoffice/licenses/3rd-Party.txt; \
+    cp -a "$DIR/license" /staging/opt/onlyoffice/licenses/third-party; \
     cp -a "$DIR/web-apps" /staging/opt/onlyoffice/; \
     cp -a "$DIR/sdkjs" /staging/opt/onlyoffice/; \
     cp -a "$DIR/fonts" /staging/opt/onlyoffice/; \

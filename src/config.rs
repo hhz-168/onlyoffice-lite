@@ -31,6 +31,12 @@ pub struct Config {
     /// Directory with presentation themes (passed to x2t as m_sThemeDir).
     pub theme_dir: PathBuf,
 
+    /// URL where users can obtain the Corresponding Source of this service (AGPL-3.0 §13).
+    /// Shown on the `/about` page; strongly recommended in any network deployment.
+    pub source_url: Option<String>,
+    /// Directory with license/notice files included in the image.
+    pub licenses_dir: PathBuf,
+
     /// URL the browser uses to load this service. Derived from request headers when unset.
     pub public_url: Option<String>,
     /// URL other containers use to reach this service in signed cache URLs.
@@ -139,6 +145,7 @@ impl Config {
             sdkjs_dir: assets_dir.join("sdkjs"),
             fonts_dir: assets_dir.join("fonts"),
             dictionaries_dir: assets_dir.join("dictionaries"),
+            licenses_dir: assets_dir.join("licenses"),
             formats_file: assets_dir
                 .join("document-formats")
                 .join("onlyoffice-docs-formats.json"),
@@ -147,6 +154,7 @@ impl Config {
             font_dir,
             theme_dir,
             public_url: env_url("OO_LITE_PUBLIC_URL"),
+            source_url: env_url("OO_LITE_SOURCE_URL"),
             internal_url: env_url("OO_LITE_INTERNAL_URL"),
             version: env_str("OO_LITE_VERSION").unwrap_or_else(|| "10.0.0-lite".into()),
             assets_dir,
