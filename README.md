@@ -71,6 +71,20 @@ docker run -d --name onlyoffice-lite --network onlyoffice-net -p 8082:80 `
 
 整合端（例如獨立的 WebMailA 專案）只需在自己的 Compose 設定以 `external: true` 連到 `onlyoffice-net`，並填入相符的 JWT secret，不需複製本專案原始碼。
 
+以 WebMailA 為例（位於同層的 `../WebMailA`）：
+
+1. 在 `onlyoffice-lite/.env` 設定 `ONLYOFFICE_JWT_SECRET`，執行 `docker compose up -d --build`。
+2. 在 `WebMailA/.env` 設定相同的 `ONLYOFFICE_JWT_SECRET`，執行 `docker compose up -d --build`。
+3. WebMailA 的 `docker-compose.yml` 已宣告：
+
+```yaml
+networks:
+  onlyoffice-net:
+    external: true
+```
+
+WebMailA 容器在網路上以 `http://webmaila:8080` 被 onlyoffice-lite 回呼；瀏覽器則透過 `http://localhost:8082` 載入編輯器。
+
 ### 環境變數
 
 | 變數 | 預設 | 說明 |
