@@ -75,6 +75,8 @@ docker run -d --name onlyoffice-lite --network onlyoffice-net -p 8082:80 `
 
 ### 讓其它容器共用
 
+> **完整的跨專案整合指南（Compose 設定、JWT 簽章 config、前端嵌入、callback 實作與疑難排解）請見 [`INTEGRATION.md`](INTEGRATION.md)。**
+
 - 這個容器是一個**共用服務**：不限於 WebMailA，其他 Compose 專案只要把服務加入 `external` 的 `onlyoffice-net` 網路即可。
 - 整合端容器在 `onlyoffice-net` 上可用主機名稱 `onlyoffice-lite` 連到此服務；瀏覽器則使用 `ONLYOFFICE_PUBLIC_URL`（預設 `http://localhost:8082`）。
 - 整合端傳給編輯器的 `document.url` 與 `editorConfig.callbackUrl` 必須是 onlyoffice-lite 容器可連到的位址（同一網路上的整合端主機名稱，例如 `http://webmaila:8080/...`）。
@@ -182,6 +184,7 @@ onlyoffice-lite/
 ├─ Dockerfile          # 多階段：Rust build → 官方 donor 資產 → ubuntu:24.04 runtime
 ├─ docker-compose.yml  # 獨立部署（onlyoffice-net，可供其他容器共用）
 ├─ .env.example        # 部署設定範例（複製為 `.env`）
+├─ INTEGRATION.md      # 其他專案／容器整合指南
 ├─ LICENSE             # AGPL-3.0 + ONLYOFFICE 附加條款
 ├─ NOTICE              # 原開發者與修改聲明
 ├─ third_party/        # 上游 3rd-Party.txt 與第三方授權檔
