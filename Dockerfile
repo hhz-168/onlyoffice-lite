@@ -68,7 +68,7 @@ RUN set -eux; \
 
 # ---------- 3. Minimal runtime ----------
 # The upstream x2t binary is built on Ubuntu 24.04; use the matching minimal base for glibc.
-FROM ubuntu:24.04 AS runtime
+FROM ubuntu:26.04 AS runtime
 RUN apt-get update \
     && apt-get install -y --no-install-recommends ca-certificates curl \
     && rm -rf /var/lib/apt/lists/* \
