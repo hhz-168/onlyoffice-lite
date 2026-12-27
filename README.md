@@ -1,5 +1,7 @@
 # onlyoffice-lite
 
+繁體中文 | [English](README.en.md)
+
 輕量、純記憶體的 ONLYOFFICE 相容文件服務，可獨立部署成單一 Docker 容器，供 WebMailA 及其他整合端共用，以內嵌檢視／編輯 Office 附件。
 
 它不是重寫 Office 引擎，而是把 ONLYOFFICE 前端（`web-apps` / `sdkjs`）與 C++ 轉換核心（`x2t`）保留下來，用單一 Rust（Axum + Tokio）服務取代原本的 Node.js DocService、Nginx、supervisord/cron 等常駐服務（舊版官方部署所需的 PostgreSQL／RabbitMQ／Redis 等，本服務也完全不需要）。
